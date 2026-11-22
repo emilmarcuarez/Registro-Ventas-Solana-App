@@ -43,6 +43,13 @@ export class ErrorConfirmacionPendiente extends Error {
   }
 }
 
+export class ErrorSimulacion extends Error {
+  constructor(public readonly resultado: unknown, public readonly logs: string[]) {
+    super('La simulación previa fue rechazada por el programa: ' + JSON.stringify(resultado));
+    this.name = 'ErrorSimulacion';
+  }
+}
+
 export async function confirmarEnvio(
   connection: Pick<Connection, 'confirmTransaction'>,
   estrategia: { signature: string; blockhash: string; lastValidBlockHeight: number },
@@ -65,6 +72,10 @@ export async function enviar(
   const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash('confirmed');
   const tx = new Transaction({ feePayer: wallet.publicKey, blockhash, lastValidBlockHeight });
   tx.add(aWeb3(ix));
+  const simulacion = await connection.simulateTransaction(tx);
+  if (simulacion.value.err !== null) {
+    throw new ErrorSimulacion(simulacion.value.err, simulacion.value.logs ?? []);
+  }
   opciones.onEstado?.('firma');
   const firma = await wallet.sendTransaction(tx, connection, { preflightCommitment: 'confirmed' });
   opciones.onEstado?.('confirmacion');

@@ -23,6 +23,7 @@ export type ClienteUI = {
   idCliente: number;
   nombre: string;
   compras: number;
+  totalActivo: number;
   ventas: { direccion: Address; sku: string; descripcion: string; monto: number }[];
 };
 
@@ -30,6 +31,7 @@ export type RegistroUI = {
   direccion: Address;
   nombreNegocio: string;
   idCounter: number;
+  totalNegocio: number;
   clientes: ClienteUI[];
 };
 
@@ -54,27 +56,39 @@ export async function leerRegistro(
   const clientes = await fetchAllCliente(rpc, cuenta.data.clientes);
 
   const conVentas = await Promise.all(
-    clientes.map(async (c) => {
-      const ventas = await fetchAllVenta(rpc, c.data.historial);
+    clientes.map(async (clienteCuenta) => {
+      const ventasCuenta = await fetchAllVenta(rpc, clienteCuenta.data.historial);
+      const ventas = ventasCuenta.map((ventaCuenta) => ({
+        direccion: ventaCuenta.address,
+        sku: ventaCuenta.data.sku,
+        descripcion: ventaCuenta.data.descripcion,
+        monto: ventaCuenta.data.monto,
+      }));
+      const totalActivo = ventas.reduce(
+        (acumulado, ventaActual) => acumulado + ventaActual.monto,
+        0,
+      );
       return {
-        direccion: c.address,
-        idCliente: c.data.idCliente,
-        nombre: c.data.nombre,
-        compras: c.data.compras,
-        ventas: ventas.map((v) => ({
-          direccion: v.address,
-          sku: v.data.sku,
-          descripcion: v.data.descripcion,
-          monto: v.data.monto,
-        })),
+        direccion: clienteCuenta.address,
+        idCliente: clienteCuenta.data.idCliente,
+        nombre: clienteCuenta.data.nombre,
+        compras: clienteCuenta.data.compras,
+        totalActivo,
+        ventas,
       };
-    })
+    }),
+  );
+
+  const totalNegocio = conVentas.reduce(
+    (acumulado, clienteActual) => acumulado + clienteActual.totalActivo,
+    0,
   );
 
   return {
     direccion,
     nombreNegocio: cuenta.data.nombreNegocio,
     idCounter: cuenta.data.idCounter,
+    totalNegocio,
     clientes: conVentas,
   };
 }

@@ -1,9 +1,6 @@
 {
   "version": "0.1.0",
   "name": "registro",
-  "metadata": {
-    "address": "38oTMyvUTmqkBQeMiuok5F2mPjp9dVadWdBeQTDNmTUY"
-  },
   "instructions": [
     {
       "name": "crearRegistro",
@@ -183,6 +180,62 @@
           "type": "u32"
         }
       ]
+    },
+    {
+      "name": "eliminarCliente",
+      "accounts": [
+        {
+          "name": "owner",
+          "isMut": true,
+          "isSigner": true
+        },
+        {
+          "name": "registro",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "cliente",
+          "isMut": true,
+          "isSigner": false
+        }
+      ],
+      "args": [
+        {
+          "name": "idCliente",
+          "type": "u16"
+        }
+      ]
+    },
+    {
+      "name": "renombrarCliente",
+      "accounts": [
+        {
+          "name": "owner",
+          "isMut": false,
+          "isSigner": true
+        },
+        {
+          "name": "registro",
+          "isMut": false,
+          "isSigner": false
+        },
+        {
+          "name": "cliente",
+          "isMut": true,
+          "isSigner": false
+        }
+      ],
+      "args": [
+        {
+          "name": "idCliente",
+          "type": "u16"
+        },
+        {
+          "name": "nuevoNombre",
+          "type": "string"
+        }
+      ]
     }
   ],
   "accounts": [
@@ -269,6 +322,59 @@
       "code": 6001,
       "name": "NoSKU",
       "msg": "Error, la venta no esta en el historial del cliente"
+    },
+    {
+      "code": 6002,
+      "name": "ClienteConVentasActivas",
+      "msg": "Error, no se puede dar de baja un cliente con ventas activas"
+    },
+    {
+      "code": 6003,
+      "name": "ClienteNoEncontrado",
+      "msg": "Error, el cliente no esta registrado en el negocio"
+    },
+    {
+      "code": 6004,
+      "name": "MontoInvalido",
+      "msg": "Error, el monto debe ser mayor a cero"
+    },
+    {
+      "code": 6005,
+      "name": "MontoSinCambios",
+      "msg": "Error, el nuevo monto es igual al monto actual"
+    },
+    {
+      "code": 6006,
+      "name": "TextoVacio",
+      "msg": "Error, el campo de texto no puede estar vacio"
+    },
+    {
+      "code": 6007,
+      "name": "TextoDemasiadoLargo",
+      "msg": "Error, el campo de texto excede el limite de bytes permitido"
+    },
+    {
+      "code": 6008,
+      "name": "LimiteClientesAlcanzado",
+      "msg": "Error, el registro alcanzo el limite maximo de clientes"
+    },
+    {
+      "code": 6009,
+      "name": "LimiteVentasAlcanzado",
+      "msg": "Error, el cliente alcanzo el limite maximo de ventas activas"
+    },
+    {
+      "code": 6010,
+      "name": "NombreSinCambios",
+      "msg": "Error, el nuevo nombre es igual al nombre actual"
+    },
+    {
+      "code": 6011,
+      "name": "DesbordamientoAritmetico",
+      "msg": "Error, se produjo un desbordamiento aritmetico"
     }
-  ]
+  ],
+  "metadata": {
+    "address": "89emu6MGc7YpdrX6u2vKxZ2Ydg9EygB8EyfmU4EzBAm6"
+  }
 }

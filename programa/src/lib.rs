@@ -1,6 +1,18 @@
 use anchor_lang::prelude::*;
 
-declare_id!("");
+declare_id!("89emu6MGc7YpdrX6u2vKxZ2Ydg9EygB8EyfmU4EzBAm6");
+
+const MAXIMO_BYTES_NOMBRE: usize = 30;
+const MAXIMO_BYTES_SKU: usize = 5;
+const MAXIMO_BYTES_DESCRIPCION: usize = 50;
+const MAXIMO_CLIENTES: usize = 10;
+const MAXIMO_VENTAS_ACTIVAS: usize = 10;
+
+fn validar_texto(valor: &str, limite_bytes: usize) -> Result<()> {
+    require!(!valor.trim().is_empty(), Errores::TextoVacio);
+    require!(valor.len() <= limite_bytes, Errores::TextoDemasiadoLargo);
+    Ok(())
+}
 
 #[program]
 pub mod registro {
@@ -9,6 +21,7 @@ pub mod registro {
     /////////////////////////// INSTRUCCIONES ///////////////////////////
     /////////////////////////// Crear Registro ///////////////////////////
     pub fn crear_registro(context: Context<NuevoRegistro>, nombre_negocio: String) -> Result<()> {
+        validar_texto(&nombre_negocio, MAXIMO_BYTES_NOMBRE)?;
         context.accounts.registro.set_inner(Registro {
             owner: context.accounts.owner.key(),    // caller wallet
             nombre_negocio: nombre_negocio.clone(), // .clone() porque el String se reusa en el msg!
@@ -25,13 +38,14 @@ pub mod registro {
     // "init" no puede ser condicional: Anchor crea las cuentas antes de entrar al handler.
     // Por eso el alta del cliente es su propia instruccion, separada de registrar_venta.
     pub fn crear_cliente(context: Context<NuevoCliente>, nombre: String) -> Result<()> {
+        validar_texto(&nombre, MAXIMO_BYTES_NOMBRE)?;
         let cliente_key = context.accounts.cliente.key(); // Se lee ANTES del &mut para no solapar prestamos
 
         let registro = &mut context.accounts.registro;
 
         // El id no es un argumento: lo asigna el programa. El contexto ya derivo la cuenta a
         // partir de este mismo valor, asi que aqui solo se confirma en el estado.
-        let id_cliente = registro.id_counter + 1;
+        let id_cliente = registro.id_counter.checked_add(1).ok_or(Errores::DesbordamientoAritmetico)?;
         registro.id_counter = id_cliente;
         registro.clientes.push(cliente_key); // El registro guarda la PDA del cliente, no sus datos
 
@@ -57,6 +71,9 @@ pub mod registro {
         descripcion: String,
         monto: u32,
     ) -> Result<()> {
+        validar_texto(&sku, MAXIMO_BYTES_SKU)?;
+        validar_texto(&descripcion, MAXIMO_BYTES_DESCRIPCION)?;
+        require!(monto > 0, Errores::MontoInvalido);
         context.accounts.venta.set_inner(Venta {
             sku,
             descripcion,
@@ -68,7 +85,7 @@ pub mod registro {
         let cliente = &mut context.accounts.cliente;
 
         cliente.historial.push(venta_key); // El historial guarda PDAs, no structs completos
-        cliente.compras += 1;
+        cliente.compras = cliente.compras.checked_add(1).ok_or(Errores::DesbordamientoAritmetico)?;
 
         msg!(
             "Venta registrada para el cliente con id: {}",
@@ -94,8 +111,13 @@ pub mod registro {
         // La venta existe y pertenece a este cliente (lo garantizan las seeds), pero el historial
         // es el indice de lectura: si la referencia no esta, restar compras lo desincronizaria.
 
-        cliente.historial.retain(|&k| k != venta_key); // Quita la referencia del historial
-        cliente.compras -= 1;
+        cliente
+            .historial
+            .retain(|venta_registrada| *venta_registrada != venta_key);
+        cliente.compras = cliente
+            .compras
+            .checked_sub(1)
+            .ok_or(Errores::DesbordamientoAritmetico)?;
 
         msg!(
             "Venta con sku: {}, devuelta por el cliente con id: {}",
@@ -115,7 +137,10 @@ pub mod registro {
         sku: String,
         nuevo_monto: u32,
     ) -> Result<()> {
+        validar_texto(&sku, MAXIMO_BYTES_SKU)?;
+        require!(nuevo_monto > 0, Errores::MontoInvalido);
         let venta = &mut context.accounts.venta;
+                require!(venta.monto != nuevo_monto, Errores::MontoSinCambios);
         let viejo_monto = venta.monto;
         venta.monto = nuevo_monto;
 
@@ -124,6 +149,47 @@ pub mod registro {
             sku,
             viejo_monto,
             nuevo_monto
+        );
+
+        Ok(())
+    }
+
+        pub fn eliminar_cliente(context: Context<EliminarCliente>, id_cliente: u16) -> Result<()> {
+        let cliente_key = context.accounts.cliente.key();
+        let registro = &mut context.accounts.registro;
+
+        require!(
+            registro.clientes.contains(&cliente_key),
+            Errores::ClienteNoEncontrado
+        );
+
+        registro
+            .clientes
+            .retain(|cliente_registrado| *cliente_registrado != cliente_key);
+
+        msg!("Cliente con id: {} dado de baja exitosamente", id_cliente);
+
+        Ok(())
+    }
+
+    pub fn renombrar_cliente(
+        context: Context<RenombrarCliente>,
+        id_cliente: u16,
+        nuevo_nombre: String,
+    ) -> Result<()> {
+        validar_texto(&nuevo_nombre, MAXIMO_BYTES_NOMBRE)?;
+
+        let cliente = &mut context.accounts.cliente;
+        require!(cliente.nombre != nuevo_nombre, Errores::NombreSinCambios);
+
+        let nombre_anterior = cliente.nombre.clone();
+        cliente.nombre = nuevo_nombre;
+
+        msg!(
+            "Cliente con id: {} renombrado de {} a {}",
+            id_cliente,
+            nombre_anterior,
+            cliente.nombre
         );
 
         Ok(())
@@ -137,6 +203,26 @@ pub enum Errores {
     NoOwner,
     #[msg("Error, la venta no esta en el historial del cliente")]
     NoSKU,
+    #[msg("Error, no se puede dar de baja un cliente con ventas activas")]
+    ClienteConVentasActivas,
+    #[msg("Error, el cliente no esta registrado en el negocio")]
+    ClienteNoEncontrado,
+    #[msg("Error, el monto debe ser mayor a cero")]
+    MontoInvalido,
+    #[msg("Error, el nuevo monto es igual al monto actual")]
+    MontoSinCambios,
+    #[msg("Error, el campo de texto no puede estar vacio")]
+    TextoVacio,
+    #[msg("Error, el campo de texto excede el limite de bytes permitido")]
+    TextoDemasiadoLargo,
+    #[msg("Error, el registro alcanzo el limite maximo de clientes")]
+    LimiteClientesAlcanzado,
+    #[msg("Error, el cliente alcanzo el limite maximo de ventas activas")]
+    LimiteVentasAlcanzado,
+    #[msg("Error, el nuevo nombre es igual al nombre actual")]
+    NombreSinCambios,
+    #[msg("Error, se produjo un desbordamiento aritmetico")]
+    DesbordamientoAritmetico,
 }
 
 /////////////////////////// CUENTAS ///////////////////////////
@@ -231,7 +317,12 @@ pub struct NuevoCliente<'info> {
     #[account(mut)]
     pub owner: Signer<'info>,
 
-    #[account(mut, has_one = owner @ Errores::NoOwner)]
+    #[account(
+        mut,
+        has_one = owner @ Errores::NoOwner,
+        constraint = registro.clientes.len() < MAXIMO_CLIENTES @ Errores::LimiteClientesAlcanzado,
+        constraint = registro.id_counter < u16::MAX @ Errores::DesbordamientoAritmetico
+    )]
     pub registro: Account<'info, Registro>,
 
     #[account(
@@ -263,7 +354,8 @@ pub struct NuevaVenta<'info> {
     #[account(
         mut,
         seeds = [b"cliente", registro.key().as_ref(), id_cliente.to_le_bytes().as_ref()],
-        bump
+        bump, 
+                constraint = cliente.historial.len() < MAXIMO_VENTAS_ACTIVAS @ Errores::LimiteVentasAlcanzado
     )]
     pub cliente: Account<'info, Cliente>,
 
@@ -331,4 +423,39 @@ pub struct EliminarVenta<'info> {
         bump
     )]
     pub venta: Account<'info, Venta>,
+}
+
+#[derive(Accounts)]
+#[instruction(id_cliente: u16)]
+pub struct EliminarCliente<'info> {
+    #[account(mut)]
+    pub owner: Signer<'info>,
+
+    #[account(mut, has_one = owner @ Errores::NoOwner)]
+    pub registro: Account<'info, Registro>,
+
+    #[account(
+        mut,
+        close = owner,
+        seeds = [b"cliente", registro.key().as_ref(), id_cliente.to_le_bytes().as_ref()],
+        bump,
+        constraint = cliente.compras == 0 && cliente.historial.is_empty() @ Errores::ClienteConVentasActivas
+    )]
+    pub cliente: Account<'info, Cliente>,
+}
+
+#[derive(Accounts)]
+#[instruction(id_cliente: u16)]
+pub struct RenombrarCliente<'info> {
+    pub owner: Signer<'info>,
+
+    #[account(has_one = owner @ Errores::NoOwner)]
+    pub registro: Account<'info, Registro>,
+
+    #[account(
+        mut,
+        seeds = [b"cliente", registro.key().as_ref(), id_cliente.to_le_bytes().as_ref()],
+        bump
+    )]
+    pub cliente: Account<'info, Cliente>,
 }

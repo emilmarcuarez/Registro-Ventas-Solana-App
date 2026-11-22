@@ -2,6 +2,24 @@
 
 ![Registro de Ventas · App — Solana, TypeScript y React](./images/banner-app.png)
 
+## Entrega Final — Solana Engineering Track: Advanced
+
+- **Ruta elegida:** Proyecto guiado con mejora funcional (basado en `WayLearnLatam/Registro-Ventas-Solana-App` y `WayLearnLatam/Registro-Ventas-Solana-PDA`).
+- **Red de despliegue:** Solana Devnet.
+- **Program ID:** `89emu6MGc7YpdrX6u2vKxZ2Ydg9EygB8EyfmU4EzBAm6` ([Ver en Solana Explorer](https://explorer.solana.com/address/89emu6MGc7YpdrX6u2vKxZ2Ydg9EygB8EyfmU4EzBAm6?cluster=devnet)).
+- **Pruebas y evidencias:** Consulta [PRUEBAS-Y-EVIDENCIAS.md](./PRUEBAS-Y-EVIDENCIAS.md) para ver todas las transacciones verificables en Devnet, los rechazos on-chain comprobados y las capturas de ejecución.
+
+### Qué se completó respecto a la base y cuál es el aporte propio
+
+1. **Cierre base del Día 5 (`eliminar_cliente`):**
+   - Implementada en `programa/src/lib.rs`, validada en `scripts/contrato-idl.mjs`, generada con Codama e integrada en el frontend (`src/solana/acciones.ts` y `src/components/Registro.tsx`).
+   - Verifica `has_one = owner`, deriva la PDA del cliente, impide la baja si existen ventas activas (`ClienteConVentasActivas`), retira la referencia en `Registro`, cierra la cuenta devolviendo el rent al dueño (`close = owner`) y **mantiene intacto `id_counter`** sin retroceder.
+2. **Aporte funcional propio:**
+   - **Nueva operación integrada de punta a punta (`renombrar_cliente`):** permite actualizar el nombre de un cliente existente en Rust, IDL, cliente Codama y frontend, exigiendo firma de la autoridad, validación PDA, texto válido y rechazo si no hay cambios (`NombreSinCambios`).
+   - **Validaciones de negocio on-chain en Rust:** rechazo de montos en cero (`MontoInvalido`), rechazo de cambio de importe sin cambios (`MontoSinCambios`), validación de textos vacíos y límite en bytes UTF-8 (`TextoVacio`, `TextoDemasiadoLargo`), límites explícitos de capacidad en `Registro` y `Cliente` (`LimiteClientesAlcanzado`, `LimiteVentasAlcanzado`) y aritmética segura (`checked_add` / `checked_sub`).
+   - **Totales activos y manejo de errores en el frontend:** cálculo y visualización del importe activo acumulado por cliente y del total activo del negocio (`src/solana/lecturas.ts` y `src/components/Registro.tsx`), más simulación previa contra el RPC (`ErrorSimulacion` en `src/solana/tx.ts`) para mostrar el mensaje exacto del IDL ante rechazos on-chain.
+   - **Pruebas ampliadas:** suite de pruebas on-chain positivas y negativas en `programa/client/client.ts` y pruebas unitarias de discriminadores y roles en `tests/integracion-cliente.test.ts`.
+
 Frontend educativo desarrollado con **TypeScript y React** para interactuar con el programa [Registro de Ventas con PDAs](https://github.com/WayLearnLatam/Registro-Ventas-Solana-PDA) en **Solana Devnet**.
 
 Forma parte del **Solana Engineering Track: Advanced** de WayLearn. Aquí conectamos lo aprendido sobre cuentas, instrucciones y PDAs con una aplicación que se utiliza desde el navegador.

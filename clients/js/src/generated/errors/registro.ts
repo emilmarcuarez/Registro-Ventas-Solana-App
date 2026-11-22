@@ -19,15 +19,56 @@ import { REGISTRO_PROGRAM_ADDRESS } from "../programs";
 export const REGISTRO_ERROR__NO_OWNER = 0x1770; // 6000
 /** NoSKU: Error, la venta no esta en el historial del cliente */
 export const REGISTRO_ERROR__NO_S_K_U = 0x1771; // 6001
+/** ClienteConVentasActivas: Error, no se puede dar de baja un cliente con ventas activas */
+export const REGISTRO_ERROR__CLIENTE_CON_VENTAS_ACTIVAS = 0x1772; // 6002
+/** ClienteNoEncontrado: Error, el cliente no esta registrado en el negocio */
+export const REGISTRO_ERROR__CLIENTE_NO_ENCONTRADO = 0x1773; // 6003
+/** MontoInvalido: Error, el monto debe ser mayor a cero */
+export const REGISTRO_ERROR__MONTO_INVALIDO = 0x1774; // 6004
+/** MontoSinCambios: Error, el nuevo monto es igual al monto actual */
+export const REGISTRO_ERROR__MONTO_SIN_CAMBIOS = 0x1775; // 6005
+/** TextoVacio: Error, el campo de texto no puede estar vacio */
+export const REGISTRO_ERROR__TEXTO_VACIO = 0x1776; // 6006
+/** TextoDemasiadoLargo: Error, el campo de texto excede el limite de bytes permitido */
+export const REGISTRO_ERROR__TEXTO_DEMASIADO_LARGO = 0x1777; // 6007
+/** LimiteClientesAlcanzado: Error, el registro alcanzo el limite maximo de clientes */
+export const REGISTRO_ERROR__LIMITE_CLIENTES_ALCANZADO = 0x1778; // 6008
+/** LimiteVentasAlcanzado: Error, el cliente alcanzo el limite maximo de ventas activas */
+export const REGISTRO_ERROR__LIMITE_VENTAS_ALCANZADO = 0x1779; // 6009
+/** NombreSinCambios: Error, el nuevo nombre es igual al nombre actual */
+export const REGISTRO_ERROR__NOMBRE_SIN_CAMBIOS = 0x177a; // 6010
+/** DesbordamientoAritmetico: Error, se produjo un desbordamiento aritmetico */
+export const REGISTRO_ERROR__DESBORDAMIENTO_ARITMETICO = 0x177b; // 6011
 
 export type RegistroError =
-  typeof REGISTRO_ERROR__NO_OWNER | typeof REGISTRO_ERROR__NO_S_K_U;
+  | typeof REGISTRO_ERROR__CLIENTE_CON_VENTAS_ACTIVAS
+  | typeof REGISTRO_ERROR__CLIENTE_NO_ENCONTRADO
+  | typeof REGISTRO_ERROR__DESBORDAMIENTO_ARITMETICO
+  | typeof REGISTRO_ERROR__LIMITE_CLIENTES_ALCANZADO
+  | typeof REGISTRO_ERROR__LIMITE_VENTAS_ALCANZADO
+  | typeof REGISTRO_ERROR__MONTO_INVALIDO
+  | typeof REGISTRO_ERROR__MONTO_SIN_CAMBIOS
+  | typeof REGISTRO_ERROR__NOMBRE_SIN_CAMBIOS
+  | typeof REGISTRO_ERROR__NO_OWNER
+  | typeof REGISTRO_ERROR__NO_S_K_U
+  | typeof REGISTRO_ERROR__TEXTO_DEMASIADO_LARGO
+  | typeof REGISTRO_ERROR__TEXTO_VACIO;
 
 let registroErrorMessages: Record<RegistroError, string> | undefined;
 if (process.env["NODE_ENV"] !== "production") {
   registroErrorMessages = {
+    [REGISTRO_ERROR__CLIENTE_CON_VENTAS_ACTIVAS]: `Error, no se puede dar de baja un cliente con ventas activas`,
+    [REGISTRO_ERROR__CLIENTE_NO_ENCONTRADO]: `Error, el cliente no esta registrado en el negocio`,
+    [REGISTRO_ERROR__DESBORDAMIENTO_ARITMETICO]: `Error, se produjo un desbordamiento aritmetico`,
+    [REGISTRO_ERROR__LIMITE_CLIENTES_ALCANZADO]: `Error, el registro alcanzo el limite maximo de clientes`,
+    [REGISTRO_ERROR__LIMITE_VENTAS_ALCANZADO]: `Error, el cliente alcanzo el limite maximo de ventas activas`,
+    [REGISTRO_ERROR__MONTO_INVALIDO]: `Error, el monto debe ser mayor a cero`,
+    [REGISTRO_ERROR__MONTO_SIN_CAMBIOS]: `Error, el nuevo monto es igual al monto actual`,
+    [REGISTRO_ERROR__NOMBRE_SIN_CAMBIOS]: `Error, el nuevo nombre es igual al nombre actual`,
     [REGISTRO_ERROR__NO_OWNER]: `Error, no eres el owner del registro`,
     [REGISTRO_ERROR__NO_S_K_U]: `Error, la venta no esta en el historial del cliente`,
+    [REGISTRO_ERROR__TEXTO_DEMASIADO_LARGO]: `Error, el campo de texto excede el limite de bytes permitido`,
+    [REGISTRO_ERROR__TEXTO_VACIO]: `Error, el campo de texto no puede estar vacio`,
   };
 }
 

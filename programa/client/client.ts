@@ -1,8 +1,8 @@
 //////////////////// Imports ////////////////////
-import { PublicKey } from "@solana/web3.js";
+import { Keypair, PublicKey } from "@solana/web3.js";
 
 ////////////////// Constantes ////////////////////
-const nombre_negocio = "Abarrotes Tsting"; // Nombre del punto de venta
+const nombre_negocio = "Emi Cafe Venezuela 3"; // Nombre del punto de venta
 const owner = pg.wallet.publicKey; // Wallet
 
 //////////////////// Client Test Logs ////////////////////
@@ -10,6 +10,13 @@ console.log("My address:", owner.toString()); // Ver el address
 const balance = await pg.connection.getBalance(owner);
 console.log(`My balance: ${balance / web3.LAMPORTS_PER_SOL} SOL`); // Ver la cantidad de tokens de solana
 
+async function esperarConfirmacion(firmaTransaccion: string) {
+  const bloqueReciente = await pg.connection.getLatestBlockhash("confirmed");
+  await pg.connection.confirmTransaction(
+    { signature: firmaTransaccion, ...bloqueReciente },
+    "confirmed"
+  );
+}
 //////////////////// OBTENER PDAs ////////////////////
 /*
 Un PDA representa una cuenta controlada por un programa. Su caracteristica principal es no contar con
@@ -96,7 +103,7 @@ no para mandarlo, sino para calcular la direccion que va en la transaccion.
 */
 async function siguienteId(nombre_negocio) {
   const [pda_registro] = pdaRegistro(nombre_negocio);
-  const registroAccount = await pg.program.account.registro.fetch(pda_registro);
+    const registroAccount = await pg.program.account.registro.fetch(pda_registro, "confirmed");
   return registroAccount.idCounter + 1; // En el IDL id_counter pasa a idCounter
 }
 
@@ -111,7 +118,7 @@ async function crearRegistro(nombre_negocio) {
       registro: pda_registro,
     })
     .rpc();
-
+    await esperarConfirmacion(txHash);
   console.log("txHash: ", txHash);
 }
 
@@ -131,6 +138,7 @@ async function crearCliente(nombre_negocio, nombre) {
     })
     .rpc();
 
+  await esperarConfirmacion(txHash);
   console.log("txHash: ", txHash);
   console.log(`Cliente ${nombre} creado con id:`, id_cliente);
 
@@ -161,6 +169,7 @@ async function registrarVenta(
     })
     .rpc();
 
+  await esperarConfirmacion(txHash);
   console.log("txHash: ", txHash);
 }
 
@@ -179,6 +188,7 @@ async function hacerDevolucion(nombre_negocio, id_cliente, sku) {
     })
     .rpc();
 
+  await esperarConfirmacion(txHash);
   console.log("txHash: ", txHash);
 }
 
@@ -198,7 +208,46 @@ async function cambiarMonto(nombre_negocio, id_cliente, sku, nuevo_monto) {
     })
     .rpc();
 
+  await esperarConfirmacion(txHash);
   console.log("txHash: ", txHash);
+}
+
+async function eliminarCliente(nombreNegocio: string, idCliente: number) {
+  const { registro, cliente } = cadena(nombreNegocio, idCliente, "");
+
+  const firmaTransaccion = await pg.program.methods
+    .eliminarCliente(idCliente)
+    .accounts({
+      owner: owner,
+      registro: registro,
+      cliente: cliente,
+    })
+    .rpc();
+
+  await esperarConfirmacion(firmaTransaccion);
+  console.log("txHash eliminarCliente:", firmaTransaccion);
+  return firmaTransaccion;
+}
+
+async function renombrarCliente(
+  nombreNegocio: string,
+  idCliente: number,
+  nuevoNombre: string
+) {
+  const { registro, cliente } = cadena(nombreNegocio, idCliente, "");
+
+  const firmaTransaccion = await pg.program.methods
+    .renombrarCliente(idCliente, nuevoNombre)
+    .accounts({
+      owner: owner,
+      registro: registro,
+      cliente: cliente,
+    })
+    .rpc();
+
+  await esperarConfirmacion(firmaTransaccion);
+  console.log("txHash renombrarCliente:", firmaTransaccion);
+  return firmaTransaccion;
 }
 
 //////////////////// Ver Clientes ////////////////////
@@ -280,7 +329,7 @@ async function clienteNuevoConVenta(
   console.log("Alta completa para el cliente con id:", id_cliente);
 }
 
-crearRegistro(nombre_negocio);
+//crearRegistro(nombre_negocio);
 // clienteNuevoConVenta(nombre_negocio, "Isaac K", "Sabritas", "No puedes comer solo una", 30);
 // registrarVenta(nombre_negocio, 1, "Coca", "Coca de sabor pineapple", 18);
 // cambiarMonto(nombre_negocio, 1, "Sabritas", 32);
@@ -288,3 +337,90 @@ crearRegistro(nombre_negocio);
 // verClientes(nombre_negocio);
 
 // solana confirm -v <txHash>
+
+async function verificarRechazo(nombreCaso: string, accion: () => Promise<string>) {
+  try {
+    const firmaInesperada = await accion();
+    throw new Error(`FALLO: ${nombreCaso} debio fallar pero paso con ${firmaInesperada}`);
+  } catch (errorCapturado: unknown) {
+    const mensaje = errorCapturado instanceof Error ? errorCapturado.message : String(errorCapturado);
+    if (mensaje.startsWith("FALLO:")) {
+      throw errorCapturado;
+    }
+    console.log(`[RECHAZO OK] ${nombreCaso} -> ${mensaje}`);
+  }
+}
+
+async function ejecutarPruebasCertificado() {
+  console.log("Program ID:", pg.PROGRAM_ID.toBase58());
+  await crearRegistro(nombre_negocio);
+  const idClienteUno = await crearCliente(nombre_negocio, "Ana");
+  const idClienteDos = await crearCliente(nombre_negocio, "Luis");
+
+  await registrarVenta(nombre_negocio, idClienteUno, "CAF01", "Cafe americano", 50);
+  await cambiarMonto(nombre_negocio, idClienteUno, "CAF01", 65);
+  await renombrarCliente(nombre_negocio, idClienteUno, "Ana Maria");
+
+  const cuentasClienteUno = cadena(nombre_negocio, idClienteUno, "CAF01");
+  const cuentasClienteDos = cadena(nombre_negocio, idClienteDos, "CAF01");
+  const walletNoAutorizada = Keypair.generate();
+
+  await verificarRechazo("Wallet no autorizada (NoOwner)", () =>
+    pg.program.methods
+      .cambiarMonto(idClienteUno, "CAF01", 99)
+      .accounts({
+        owner: walletNoAutorizada.publicKey,
+        registro: cuentasClienteUno.registro,
+        cliente: cuentasClienteUno.cliente,
+        venta: cuentasClienteUno.venta,
+      })
+      .signers([walletNoAutorizada])
+      .rpc()
+  );
+
+  await verificarRechazo("Venta ajena al cliente (ConstraintSeeds)", () =>
+    pg.program.methods
+      .cambiarMonto(idClienteDos, "CAF01", 99)
+      .accounts({
+        owner: owner,
+        registro: cuentasClienteDos.registro,
+        cliente: cuentasClienteDos.cliente,
+        venta: cuentasClienteUno.venta,
+      })
+      .rpc()
+  );
+
+  await verificarRechazo("Baja de cliente con ventas activas (ClienteConVentasActivas)", () =>
+    eliminarCliente(nombre_negocio, idClienteUno)
+  );
+
+  await verificarRechazo("Monto cero rechazado on-chain (MontoInvalido)", () =>
+    pg.program.methods
+      .registrarVenta(idClienteUno, "CER01", "Prueba cero", 0)
+      .accounts({
+        owner: owner,
+        registro: cuentasClienteUno.registro,
+        cliente: cuentasClienteUno.cliente,
+        venta: pdaVenta(cuentasClienteUno.cliente, "CER01")[0],
+      })
+      .rpc()
+  );
+
+  await verificarRechazo("Renombrar al mismo nombre (NombreSinCambios)", () =>
+    renombrarCliente(nombre_negocio, idClienteUno, "Ana Maria")
+  );
+
+  await hacerDevolucion(nombre_negocio, idClienteUno, "CAF01");
+  await eliminarCliente(nombre_negocio, idClienteUno);
+
+   const cuentaClienteCerrada = await pg.connection.getAccountInfo(cuentasClienteUno.cliente, "confirmed");
+  const registroTrasBaja = await pg.program.account.registro.fetch(cuentasClienteUno.registro, "confirmed");
+  console.log("Cuenta Cliente #1 tras baja (debe ser null):", cuentaClienteCerrada);
+  console.log("idCounter tras baja (NO retrocede, sigue en 2):", registroTrasBaja.idCounter);
+
+  const idClienteTres = await crearCliente(nombre_negocio, "Sofia");
+  console.log("Siguiente cliente creado recibio ID:", idClienteTres);
+  await verClientes(nombre_negocio);
+}
+
+await ejecutarPruebasCertificado();

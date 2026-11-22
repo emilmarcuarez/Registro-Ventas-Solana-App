@@ -5,10 +5,10 @@ import { createHash } from 'node:crypto';
 import { PublicKey } from '@solana/web3.js';
 import type { Connection } from '@solana/web3.js';
 import { address, createNoopSigner } from '@solana/kit';
-import { getRegistrarVentaInstruction, getRegistrarVentaInstructionDataDecoder, getCambiarMontoInstruction, REGISTRO_PROGRAM_ADDRESS } from '../clients/js/src/generated';
+import { getRegistrarVentaInstruction, getRegistrarVentaInstructionDataDecoder, getCambiarMontoInstruction, getEliminarClienteInstruction, getRenombrarClienteInstruction, REGISTRO_PROGRAM_ADDRESS } from '../clients/js/src/generated';
 import { pdaRegistro, pdaCliente, pdaVenta } from '../src/solana/pdas';
 import { s } from '../src/solana/seeds';
-import { aWeb3, confirmarEnvio, ErrorTransaccion, ErrorConfirmacionPendiente, traducir } from '../src/solana/tx';
+import { aWeb3, confirmarEnvio, ErrorTransaccion, ErrorConfirmacionPendiente, ErrorSimulacion, traducir } from '../src/solana/tx';
 import { comprobarDevnet, DEVNET_GENESIS } from '../src/solana/seguridad';
 import { montoValido, skuValido, nombreValido, idValido } from '../src/solana/validaciones';
 import idl from '../idl.json';
@@ -26,11 +26,11 @@ test('las semillas u16 conservan dos bytes little-endian y sus limites', () => {
 
 test('Registro, Cliente y Venta coinciden con las semillas del programa Rust', () => {
   const programa = new PublicKey(REGISTRO_PROGRAM_ADDRESS);
-  const [registro] = PublicKey.findProgramAddressSync([Buffer.from('registro'), Buffer.from('Cafe WayLearn D1'), new PublicKey(owner).toBuffer()], programa);
+  const [registro] = PublicKey.findProgramAddressSync([Buffer.from('registro'), Buffer.from('Emi Cafe Venezuela 3'), new PublicKey(owner).toBuffer()], programa);
   const id = Buffer.alloc(2); id.writeUInt16LE(256);
   const [cliente] = PublicKey.findProgramAddressSync([Buffer.from('cliente'), registro.toBuffer(), id], programa);
   const [venta] = PublicKey.findProgramAddressSync([Buffer.from('venta'), cliente.toBuffer(), Buffer.from('CAF01')], programa);
-  assert.equal(pdaRegistro('Cafe WayLearn D1', owner), registro.toBase58());
+  assert.equal(pdaRegistro('Emi Cafe Venezuela 3', owner), registro.toBase58());
   assert.equal(pdaCliente(address(registro.toBase58()), 256), cliente.toBase58());
   assert.equal(pdaVenta(address(cliente.toBase58()), 'CAF01'), venta.toBase58());
 });
@@ -84,6 +84,14 @@ test('los errores distinguen cancelacion, autoridad, semillas y RPC', () => {
   assert.match(traducir(new Error('custom program error: 0x1770')), /NoOwner/);
   assert.match(traducir(new Error('custom program error: 0x7d6')), /ConstraintSeeds/);
   assert.match(traducir(new Error('429 Too Many Requests')), /RPC/);
+  assert.match(
+    traducir(new ErrorSimulacion({ InstructionError: [0, { Custom: 6002 }] }, ['Program log: AnchorError caused by account: cliente. Error Code: ClienteConVentasActivas.'])),
+    /ClienteConVentasActivas/,
+  );
+  assert.match(
+    traducir(new ErrorSimulacion({ InstructionError: [0, { Custom: 6010 }] }, [])),
+    /NombreSinCambios/,
+  );
 });
 
 test('se valida el contrato IDL y la normalizacion no cambia el orden ni tipos', () => {
@@ -108,4 +116,26 @@ test('se valida el contrato IDL y la normalizacion no cambia el orden ni tipos',
   esquema!.fields.reverse();
   assert.throws(() => validarIdl(otraCuenta), /campos de la cuenta/);
   assert.throws(() => validarIdl(copia, new PublicKey(new Uint8Array(32).fill(9)).toBase58()), /no coinciden/);
+});
+
+test('eliminarCliente y renombrarCliente conservan discriminadores y roles esperados', () => {
+  const registro = pdaRegistro('Cafe', owner);
+  const cliente = pdaCliente(registro, 1);
+  const firmanteFixture = createNoopSigner(owner);
+
+  const instruccionBaja = getEliminarClienteInstruction({ owner: firmanteFixture, registro, cliente, idCliente: 1 });
+  const discriminadorBaja = createHash('sha256').update('global:eliminar_cliente').digest().subarray(0, 8);
+  assert.deepEqual(Buffer.from(instruccionBaja.data.subarray(0, 8)), discriminadorBaja);
+  assert.deepEqual(
+    aWeb3(instruccionBaja).keys.map((cuenta) => [cuenta.isSigner, cuenta.isWritable]),
+    [[true, true], [false, true], [false, true]],
+  );
+
+  const instruccionRenombrar = getRenombrarClienteInstruction({ owner: firmanteFixture, registro, cliente, idCliente: 1, nuevoNombre: 'Ana Maria' });
+  const discriminadorRenombrar = createHash('sha256').update('global:renombrar_cliente').digest().subarray(0, 8);
+  assert.deepEqual(Buffer.from(instruccionRenombrar.data.subarray(0, 8)), discriminadorRenombrar);
+  assert.deepEqual(
+    aWeb3(instruccionRenombrar).keys.map((cuenta) => [cuenta.isSigner, cuenta.isWritable]),
+    [[true, false], [false, false], [false, true]],
+  );
 });

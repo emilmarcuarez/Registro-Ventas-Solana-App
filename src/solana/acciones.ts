@@ -1,8 +1,13 @@
 import { address, createNoopSigner, type Address } from '@solana/kit';
 import type { Connection } from '@solana/web3.js';
 import {
-  getCrearRegistroInstruction, getCrearClienteInstruction,
-  getRegistrarVentaInstruction, getCambiarMontoInstruction, getHacerDevolucionInstruction,
+  getCambiarMontoInstruction,
+  getCrearClienteInstruction,
+  getCrearRegistroInstruction,
+  getEliminarClienteInstruction,
+  getHacerDevolucionInstruction,
+  getRegistrarVentaInstruction,
+  getRenombrarClienteInstruction,
 } from '../../clients/js/src/generated';
 import { cadena, pdaCliente, pdaRegistro } from './pdas';
 import { siguienteId } from './lecturas';
@@ -75,4 +80,49 @@ export async function hacerDevolucion(wallet: WalletFirma, connection: Connectio
   const { registro, cliente, venta } = cadena(nombreNegocio, owner.address, idCliente, sku);
   const ix = getHacerDevolucionInstruction({ owner, registro, cliente, venta, idCliente, sku });
   return enviar(ix, wallet, connection, opciones);
+}
+
+export async function renombrarCliente(
+  wallet: WalletFirma,
+  connection: Connection,
+  nombreNegocio: string,
+  idCliente: number,
+  nuevoNombre: string,
+  opciones?: OpcionesEnvio,
+): Promise<string> {
+  const negocioLimpio = negocioValido(nombreNegocio);
+  const idClienteValido = idValido(idCliente);
+  const nombreLimpio = nombreValido(nuevoNombre);
+  const owner = firmante(wallet);
+  const registro = pdaRegistro(negocioLimpio, owner.address);
+  const cliente = pdaCliente(registro, idClienteValido);
+  const instruccion = getRenombrarClienteInstruction({
+    owner,
+    registro,
+    cliente,
+    idCliente: idClienteValido,
+    nuevoNombre: nombreLimpio,
+  });
+  return enviar(instruccion, wallet, connection, opciones);
+}
+
+export async function eliminarCliente(
+  wallet: WalletFirma,
+  connection: Connection,
+  nombreNegocio: string,
+  idCliente: number,
+  opciones?: OpcionesEnvio,
+): Promise<string> {
+  const negocioLimpio = negocioValido(nombreNegocio);
+  const idClienteValido = idValido(idCliente);
+  const owner = firmante(wallet);
+  const registro = pdaRegistro(negocioLimpio, owner.address);
+  const cliente = pdaCliente(registro, idClienteValido);
+  const instruccion = getEliminarClienteInstruction({
+    owner,
+    registro,
+    cliente,
+    idCliente: idClienteValido,
+  });
+  return enviar(instruccion, wallet, connection, opciones);
 }
