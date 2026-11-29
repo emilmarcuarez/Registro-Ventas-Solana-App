@@ -7,6 +7,7 @@ import { leerRegistro, type RegistroUI } from '../solana/lecturas';
 import { negocioValido } from '../solana/validaciones';
 import { ErrorTransaccion, ErrorConfirmacionPendiente, enlaceTransaccion, traducir, type OpcionesEnvio } from '../solana/tx';
 import { crearRegistro, crearCliente, registrarVenta, cambiarMonto, hacerDevolucion, renombrarCliente, eliminarCliente } from '../solana/acciones';
+import { leerConfig, registrarVentaConCashback, hacerDevolucionConCashback } from '../solana/lealtad';
 
 type Operacion = 'registro' | 'cliente' | 'venta' | 'monto' | 'devolucion' | 'renombrar' | 'baja';
 const operaciones: { id: Operacion; texto: string }[] = [
@@ -35,6 +36,8 @@ export function Registro({ onCambio, onOcupado }: { onCambio: () => void; onOcup
   const [sku, setSku] = useState('CAF01');
   const [descripcion, setDescripcion] = useState('Cafe americano');
   const [monto, setMonto] = useState('50');
+  const [recompensa, setRecompensa] = useState('');
+  const [mensajeCashback, setMensajeCashback] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [fase, setFase] = useState('');
   const [firma, setFirma] = useState('');
@@ -67,19 +70,28 @@ export function Registro({ onCambio, onOcupado }: { onCambio: () => void; onOcup
 
   async function ejecutar(evento: React.FormEvent) {
     evento.preventDefault();
-    setOcupado(true); setFase('Preparando operación…'); setFirma(''); setFirmaFallida(''); setErrorOperacion(''); setAviso('');
+    setOcupado(true); setFase('Preparando operación…'); setFirma(''); setFirmaFallida(''); setErrorOperacion(''); setAviso(''); setMensajeCashback('');
     const nombreNegocio = negocio.trim();
     const direccionWallet = walletDireccion;
     const opciones: OpcionesEnvio = { onEstado: (estado) => setFase(estado === 'firma' ? 'Revisa la solicitud en tu wallet…' : 'Esperando confirmación de la red…') };
     try {
       const id = Number(idCliente), importe = Number(monto);
+      const config = leerConfig(direccionWallet);
+      const conCashback = (op === 'venta' || op === 'devolucion') && !!recompensa.trim();
+      if (conCashback && !config) throw new Error('Configura primero el token en la sección Cashback.');
       let resultado: string;
       switch (op) {
         case 'registro': resultado = await crearRegistro(wallet, connection, nombreNegocio, opciones); break;
         case 'cliente': resultado = await crearCliente(wallet, connection, nombreNegocio, nombre, opciones); break;
-        case 'venta': resultado = await registrarVenta(wallet, connection, nombreNegocio, id, sku, descripcion, importe, opciones); break;
+        case 'venta':
+          if (conCashback) { const r = await registrarVentaConCashback(wallet, connection, config!, nombreNegocio, id, sku, descripcion, importe, recompensa, opciones); resultado = r.firma; setMensajeCashback('Cashback enviado: ' + r.cashback + ' tokens.'); }
+          else resultado = await registrarVenta(wallet, connection, nombreNegocio, id, sku, descripcion, importe, opciones);
+          break;
         case 'monto': resultado = await cambiarMonto(wallet, connection, nombreNegocio, id, sku, importe, opciones); break;
-        case 'devolucion': resultado = await hacerDevolucion(wallet, connection, nombreNegocio, id, sku, opciones); break;
+        case 'devolucion':
+          if (conCashback) { const r = await hacerDevolucionConCashback(wallet, connection, config!, nombreNegocio, id, sku, recompensa, opciones); resultado = r.firma; setMensajeCashback('Cashback recuperado: ' + r.recuperado + ' tokens.'); }
+          else resultado = await hacerDevolucion(wallet, connection, nombreNegocio, id, sku, opciones);
+          break;
         case 'renombrar': resultado = await renombrarCliente(wallet, connection, nombreNegocio, id, nombre, opciones); break;
         case 'baja': resultado = await eliminarCliente(wallet, connection, nombreNegocio, id, opciones); break;
       }
@@ -125,6 +137,9 @@ export function Registro({ onCambio, onOcupado }: { onCambio: () => void; onOcup
             {(op === 'venta' || op === 'monto' || op === 'devolucion') && <div className="two-fields"><label>ID del cliente<input type="number" min="1" max="65535" step="1" value={idCliente} onChange={(e) => setIdCliente(e.target.value)} required /></label><label>SKU<input value={sku} onChange={(e) => setSku(e.target.value)} required /></label></div>}
             {op === 'venta' && <label>Descripción<input value={descripcion} onChange={(e) => setDescripcion(e.target.value)} required /></label>}
             {(op === 'venta' || op === 'monto') && <label>{op === 'monto' ? 'Nuevo importe' : 'Importe'}<input type="number" min="1" max="4294967295" step="1" value={monto} onChange={(e) => setMonto(e.target.value)} required /><span className="help">Unidades enteras del ejercicio. No representa una transferencia de SOL.</span></label>}
+            {op === 'venta' && <label>¿Dónde quieres recibir tu recompensa? <small>(opcional)</small><input value={recompensa} onChange={(e) => setRecompensa(e.target.value)} placeholder="Wallet del cliente" spellCheck={false} autoComplete="off" /><span className="help">Si la dejas vacía, la venta se registra sin cashback.</span></label>}
+            {op === 'devolucion' && <label>Wallet que recibió la recompensa <small>(opcional)</small><input value={recompensa} onChange={(e) => setRecompensa(e.target.value)} placeholder="Wallet del cliente" spellCheck={false} autoComplete="off" /><span className="help">Usa el mismo beneficiario, mint y porcentaje de la venta. Se calcula la recuperación con el monto y porcentaje actuales, hasta el saldo disponible; no se verifica la recompensa original. Vacío: devolución sin recuperar tokens.</span></label>}
+            {op === 'monto' && <p className="help">Corregir el importe no ajusta los tokens de cashback ya enviados.</p>}
             {op === 'devolucion' && <p className="notice subtle">Esta operación quita la venta del historial y cierra su cuenta. No realiza un reembolso comercial.</p>}
             {op === 'renombrar' && <>
               <label>ID del cliente<input type="number" min="1" max="65535" step="1" value={idCliente} onChange={(evento) => setIdCliente(evento.target.value)} required /></label>
@@ -140,7 +155,7 @@ export function Registro({ onCambio, onOcupado }: { onCambio: () => void; onOcup
         {!wallet.publicKey && <p className="help">Conecta tu wallet de práctica para realizar operaciones.</p>}
         {esOtraAutoridad && wallet.publicKey && <p className="notice subtle">Estás consultando otra autoridad. Para escribir, utiliza el registro de la wallet conectada.</p>}
         {ocupado && <p className="notice information" role="status">{fase}</p>}
-        {firma && <p className="notice success" role="status"><strong>Operación confirmada.</strong><br/><a href={enlaceTransaccion(firma)} target="_blank" rel="noreferrer">Ver transacción en Explorer</a></p>}
+        {firma && <p className="notice success" role="status"><strong>Operación confirmada.</strong>{mensajeCashback && <> {mensajeCashback}</>}<br/><a href={enlaceTransaccion(firma)} target="_blank" rel="noreferrer">Ver transacción en Explorer</a></p>}
         {errorOperacion && <p className="notice error" role="alert">{errorOperacion}{firmaFallida && <><br/><a href={enlaceTransaccion(firmaFallida)} target="_blank" rel="noreferrer">Revisar transacción en Explorer</a></>}</p>}
         {aviso && <p className="notice subtle">{aviso}</p>}
       </section>

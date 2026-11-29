@@ -1,5 +1,23 @@
 # Registro de Ventas · App
 
+## Taller 2: cashback con Token-2022
+
+Esta variante se entrega desde la rama **`taller-2-cashback`**. Añade recompensas al registro de ventas desde el frontend, conservando el programa Rust y su IDL.
+
+**Guía de entrega y evidencias propias:** [ENTREGA-TALLER-2.md](./ENTREGA-TALLER-2.md). Incluye el mint recuperado de Devnet, la transacción de creación confirmada, explicación de autoridades, limitaciones y pasos pendientes de prueba con la wallet. Las evidencias del proyecto base que aparecen más abajo no sustituyen las de cashback.
+
+```bash
+git clone --branch taller-2-cashback https://github.com/emilmarcuarez/Registro-Ventas-Solana-App.git
+cd Registro-Ventas-Solana-App
+npm ci
+npm run verificar
+npm run dev
+```
+
+Utiliza Node 22.12 o superior dentro de la versión 22, o Node 24 (el rango declarado es `>=22.12 <25`). Conecta Solflare en Devnet con SOL de prueba. El IDL del programa propio ya está importado; solo necesitas reimportarlo si usas otro despliegue. El RPC por defecto es Devnet; se puede configurar mediante `VITE_SOLANA_RPC_URL` en `.env.local`.
+
+En **Cashback → Usar un token que ya creaste**, la wallet del negocio documentada puede recuperar el mint `EFBfvCXShtC53jKTsJBPJhL1JYaFtDb6mUmKXA1hF9NK`. Conserva el porcentaje en 5 % para la demostración. En Registro, indica otra wallet en el campo opcional de recompensa para transferir tokens junto con la venta. Consulta el recorrido completo en la guía de entrega.
+
 ![Registro de Ventas · App — Solana, TypeScript y React](./images/banner-app.png)
 
 ## Entrega Final — Solana Engineering Track: Advanced
