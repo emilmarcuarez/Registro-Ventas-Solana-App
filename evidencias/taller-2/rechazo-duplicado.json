@@ -1,0 +1,178 @@
+{
+  "consultadoEn": "2026-11-29T23:43:22.953Z",
+  "tipo": "simulacion sin envio ni firmas",
+  "negocio": "Emi Cafe Venezuela 3",
+  "idCliente": 1,
+  "sku": "CBK45",
+  "monto": 45,
+  "beneficiario": "8WkRZbTRaDexQ8TfbdbQEZht39Nd3kxHZyZP6xLuaEJJ",
+  "venta": "3nLpoZ8m3dg5ufkLWBQBLw4ZSMXSC5j77WamUFnoHLwJ",
+  "antes": {
+    "reserva": {
+      "context": {
+        "apiVersion": "4.5.0-beta.0",
+        "slot": 527755345
+      },
+      "value": {
+        "amount": "99999775",
+        "decimals": 2,
+        "uiAmount": 999997.75,
+        "uiAmountString": "999997.75"
+      }
+    },
+    "cliente": {
+      "context": {
+        "apiVersion": "4.5.0-beta.0",
+        "slot": 527755347
+      },
+      "value": {
+        "amount": "225",
+        "decimals": 2,
+        "uiAmount": 2.25,
+        "uiAmountString": "2.25"
+      }
+    }
+  },
+  "simulacion": {
+    "context": {
+      "apiVersion": "4.5.0-beta.0",
+      "slot": 527755352
+    },
+    "value": {
+      "accounts": null,
+      "err": {
+        "InstructionError": [
+          0,
+          {
+            "Custom": 0
+          }
+        ]
+      },
+      "fee": 5000,
+      "innerInstructions": null,
+      "loadedAccountsDataSize": 1143395,
+      "loadedAddresses": {
+        "readonly": [],
+        "writable": []
+      },
+      "logs": [
+        "Program 89emu6MGc7YpdrX6u2vKxZ2Ydg9EygB8EyfmU4EzBAm6 invoke [1]",
+        "Program log: Instruction: RegistrarVenta",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Allocate: account Address { address: 3nLpoZ8m3dg5ufkLWBQBLw4ZSMXSC5j77WamUFnoHLwJ, base: None } already in use",
+        "Program 11111111111111111111111111111111 failed: custom program error: 0x0",
+        "Program 89emu6MGc7YpdrX6u2vKxZ2Ydg9EygB8EyfmU4EzBAm6 consumed 11985 of 600000 compute units",
+        "Program 89emu6MGc7YpdrX6u2vKxZ2Ydg9EygB8EyfmU4EzBAm6 failed: custom program error: 0x0"
+      ],
+      "postBalances": [
+        3219711480,
+        1031240,
+        1513840,
+        1513840,
+        2529840,
+        1,
+        2682240,
+        833120,
+        499184910,
+        5938070540,
+        2529840,
+        1159846
+      ],
+      "postTokenBalances": [
+        {
+          "accountIndex": 2,
+          "mint": "EFBfvCXShtC53jKTsJBPJhL1JYaFtDb6mUmKXA1hF9NK",
+          "owner": "8WkRZbTRaDexQ8TfbdbQEZht39Nd3kxHZyZP6xLuaEJJ",
+          "programId": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "uiTokenAmount": {
+            "amount": "225",
+            "decimals": 2,
+            "uiAmount": 2.25,
+            "uiAmountString": "2.25"
+          }
+        },
+        {
+          "accountIndex": 3,
+          "mint": "EFBfvCXShtC53jKTsJBPJhL1JYaFtDb6mUmKXA1hF9NK",
+          "owner": "HP6Rvc9a4tt9YQyLAjQBwQTELuKGuYzsa1cHe3GnzPW3",
+          "programId": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "uiTokenAmount": {
+            "amount": "99999775",
+            "decimals": 2,
+            "uiAmount": 999997.75,
+            "uiAmountString": "999997.75"
+          }
+        }
+      ],
+      "preBalances": [
+        3219716480,
+        1031240,
+        1513840,
+        1513840,
+        2529840,
+        1,
+        2682240,
+        833120,
+        499184910,
+        5938070540,
+        2529840,
+        1159846
+      ],
+      "preTokenBalances": [
+        {
+          "accountIndex": 2,
+          "mint": "EFBfvCXShtC53jKTsJBPJhL1JYaFtDb6mUmKXA1hF9NK",
+          "owner": "8WkRZbTRaDexQ8TfbdbQEZht39Nd3kxHZyZP6xLuaEJJ",
+          "programId": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "uiTokenAmount": {
+            "amount": "225",
+            "decimals": 2,
+            "uiAmount": 2.25,
+            "uiAmountString": "2.25"
+          }
+        },
+        {
+          "accountIndex": 3,
+          "mint": "EFBfvCXShtC53jKTsJBPJhL1JYaFtDb6mUmKXA1hF9NK",
+          "owner": "HP6Rvc9a4tt9YQyLAjQBwQTELuKGuYzsa1cHe3GnzPW3",
+          "programId": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "uiTokenAmount": {
+            "amount": "99999775",
+            "decimals": 2,
+            "uiAmount": 999997.75,
+            "uiAmountString": "999997.75"
+          }
+        }
+      ],
+      "replacementBlockhash": null,
+      "returnData": null,
+      "unitsConsumed": 11985
+    }
+  },
+  "despues": {
+    "reserva": {
+      "context": {
+        "apiVersion": "4.5.0-beta.0",
+        "slot": 527755353
+      },
+      "value": {
+        "amount": "99999775",
+        "decimals": 2,
+        "uiAmount": 999997.75,
+        "uiAmountString": "999997.75"
+      }
+    },
+    "cliente": {
+      "context": {
+        "apiVersion": "4.5.0-beta.0",
+        "slot": 527755353
+      },
+      "value": {
+        "amount": "225",
+        "decimals": 2,
+        "uiAmount": 2.25,
+        "uiAmountString": "2.25"
+      }
+    }
+  }
+}

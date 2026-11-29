@@ -4,7 +4,7 @@ import { address, createNoopSigner } from '@solana/kit';
 import { getRegistrarVentaInstruction, getHacerDevolucionInstruction, fetchMaybeVenta } from '../../clients/js/src/generated';
 import { cadena } from './pdas';
 import { rpc } from './conexion';
-import { aWeb3, confirmarEnvio, type WalletFirma, type OpcionesEnvio } from './tx';
+import { aWeb3, confirmarEnvio, ErrorSimulacion, type WalletFirma, type OpcionesEnvio } from './tx';
 import { comprobarDevnet, comprobarPrograma } from './seguridad';
 import { negocioValido, idValido, skuValido, descripcionValida, montoValido, texto } from './validaciones';
 import { ata, aTokens, cashbackBase, ixsCrearToken, ixsCashback, ixRecuperar, metadataDe, tamanoMint } from './cashback';
@@ -39,6 +39,11 @@ async function enviarTx(ixs: TransactionInstruction[], wallet: WalletFirma, conn
   if (!wallet.publicKey) throw new Error('Conecta tu wallet primero.');
   const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash('confirmed');
   const tx = new Transaction({ feePayer: wallet.publicKey, blockhash, lastValidBlockHeight }).add(...ixs);
+  // Detectar rechazos del programa antes de abrir la wallet y conservar sus logs.
+  const simulacion = await connection.simulateTransaction(tx);
+  if (simulacion.value.err !== null) {
+    throw new ErrorSimulacion(simulacion.value.err, simulacion.value.logs ?? []);
+  }
   opciones.onEstado?.('firma');
   const firma = await wallet.sendTransaction(tx, connection, { signers: firmantes, preflightCommitment: 'confirmed' });
   opciones.onEstado?.('confirmacion');

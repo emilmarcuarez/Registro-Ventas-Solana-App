@@ -4,7 +4,11 @@
 
 Esta variante se entrega desde la rama **`taller-2-cashback`**. Añade recompensas al registro de ventas desde el frontend, conservando el programa Rust y su IDL.
 
-**Guía de entrega y evidencias propias:** [ENTREGA-TALLER-2.md](./ENTREGA-TALLER-2.md). Incluye el mint recuperado de Devnet, la transacción de creación confirmada, explicación de autoridades, limitaciones y pasos pendientes de prueba con la wallet. Las evidencias del proyecto base que aparecen más abajo no sustituyen las de cashback.
+**Resultado comprobado:** venta de **45** al **5 %** → **2,25 EMI** recibidos por el cliente, en la misma transacción que registra la venta. Creación y emisión confirmadas; duplicado rechazado en simulación con saldos sin cambios.
+
+**[Ver evidencias del taller](./evidencias/taller-2/README.md)** · **[Guía técnica y entrega](./ENTREGA-TALLER-2.md)**
+
+La guía explica autoridades, limitaciones y pruebas pendientes: devolución con recuperación, consulta en la interfaz y venta sin cashback. Las evidencias del proyecto base que aparecen más abajo se conservan separadas de las de este taller.
 
 ```bash
 git clone --branch taller-2-cashback https://github.com/emilmarcuarez/Registro-Ventas-Solana-App.git

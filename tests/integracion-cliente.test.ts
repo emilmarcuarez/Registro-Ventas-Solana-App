@@ -80,6 +80,10 @@ test('validaciones de UI comprueban bytes UTF-8 y enteros positivos', () => {
 });
 
 test('los errores distinguen cancelacion, autoridad, semillas y RPC', () => {
+  assert.match(
+    traducir(new ErrorSimulacion({ InstructionError: [0, { Custom: 0 }] }, ['Allocate: account Address already in use'])),
+    /mismo cliente solo puede tener una venta activa por SKU/,
+  );
   assert.match(traducir(new Error('User rejected the request')), /cancelada/);
   assert.match(traducir(new Error('custom program error: 0x1770')), /NoOwner/);
   assert.match(traducir(new Error('custom program error: 0x7d6')), /ConstraintSeeds/);
