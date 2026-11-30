@@ -8,6 +8,8 @@ La integración está implementada y la venta con cashback ya se confirmó en De
 
 **[Abrir el recorrido de evidencias →](./evidencias/taller-2/README.md)**
 
+El recorrido incluye **seis capturas originales ordenadas**: reserva inicial en Solflare, configuración inicial en la app, Phantom antes de recibir, venta confirmada, recepción de 2,25 EMI y reserva final de 999.997,75 EMI. Se acompañan de transacciones y respuestas RPC verificables.
+
 La guía y el prompt originales incluidos en la raíz son material de referencia. La implementación vigente está en `src/`. Las pruebas del proyecto base se conservan en `PRUEBAS-Y-EVIDENCIAS.md`.
 
 ## Instalación y ejecución
@@ -82,7 +84,7 @@ La prueba realizada utilizó negocio `Emi Cafe Venezuela 3`, cliente `1` (Ana888
 | 1 | Crear mint y emitir reserva | Verificado: enlace de creación arriba. |
 | 2 | Consultar saldo inicial de reserva y beneficiario | Reserva inicial de 1.000.000 verificada. La ATA del beneficiario se creó en la venta; antes no existía. |
 | 3 | Venta de 45 al 5 % con beneficiario | Confirmada y finalizada: firma y movimientos arriba. |
-| 4 | Consultar saldo del cliente sin firmar | Verificado por RPC: 225 unidades base = 2,25 EMI. El usuario también mostró la recepción en Phantom; falta la captura de consulta en la propia app. |
+| 4 | Consultar saldo del cliente sin firmar | Verificado por RPC: 225 unidades base = 2,25 EMI, con captura de recepción en Phantom incorporada. Falta la captura de consulta en la propia app. |
 | 5 | Repetir venta activa con mismo cliente y SKU | Rechazo verificado por simulación RPC de `CBK45`, con logs y saldos sin cambios. No se envió una transacción. |
 | 6 | Devolver venta con mismo mint, porcentaje y beneficiario | Pendiente: firma y saldos; recuperar 2,25 si siguen disponibles y comprobar cierre de Venta. |
 | 7 | Registrar otra venta con recompensa vacía | Pendiente: firma y comprobación de que no hubo transferencia de tokens. |

@@ -8,6 +8,8 @@ Esta variante se entrega desde la rama **`taller-2-cashback`**. Añade recompens
 
 **[Ver evidencias del taller](./evidencias/taller-2/README.md)** · **[Guía técnica y entrega](./ENTREGA-TALLER-2.md)**
 
+El recorrido visual reúne seis capturas originales: reserva inicial, configuración del 5 %, wallet del cliente antes, venta confirmada, recepción de 2,25 EMI y reserva final. Incluye enlaces de Explorer y los logs de la prueba de duplicado.
+
 La guía explica autoridades, limitaciones y pruebas pendientes: devolución con recuperación, consulta en la interfaz y venta sin cashback. Las evidencias del proyecto base que aparecen más abajo se conservan separadas de las de este taller.
 
 ```bash

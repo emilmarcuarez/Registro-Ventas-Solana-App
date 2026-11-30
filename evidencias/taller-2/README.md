@@ -8,7 +8,7 @@ Una venta de **45 unidades** entrega **2,25 EMI** a la wallet del cliente con un
 | --- | --- |
 | Creación y emisión | Confirmadas: 1.000.000 EMI, 2 decimales y extensiones del taller. |
 | Venta con recompensa | Confirmada y finalizada; cliente 1, SKU `CBK45`. |
-| Saldo del beneficiario | 2,25 EMI verificados por RPC y mostrados por el usuario en Phantom. |
+| Saldo del beneficiario | 2,25 EMI verificados por RPC y documentados en la captura de Phantom. |
 | Venta duplicada | Rechazada en simulación RPC, sin firmas ni envío. Saldos sin cambios. |
 | Devolución con recuperación | Pendiente de ejecutar con la wallet. |
 | Venta sin recompensa | Pendiente de demostrar en este recorrido. |
@@ -18,6 +18,18 @@ Una venta de **45 unidades** entrega **2,25 EMI** a la wallet del cliente con un
 ![Solflare muestra Cashback Emii con una reserva inicial de un millón de EMI](./capturas/01-solflare-reserva-inicial.png)
 
 Captura original del usuario, anterior a la venta. Corresponde a la wallet del negocio. La cadena confirma la emisión de 100.000.000 unidades base con dos decimales.
+
+### Configuración inicial en la aplicación
+
+![La app muestra un millón de tokens en reserva y cashback configurado al cinco por ciento](./capturas/02-app-reserva-inicial.png)
+
+La app muestra el mint seleccionado, **1.000.000 tokens en reserva** y **5 % de cashback**. Es el estado anterior a la venta.
+
+### Wallet del cliente antes de recibir
+
+![Phantom antes de recibir la recompensa, sin Cashback Emii visible en la lista](./capturas/03-phantom-antes.png)
+
+En esta captura todavía no aparece Cashback Emii en Phantom. La ausencia en la lista visual, por sí sola, no demuestra saldo cero; la auditoría RPC y la creación de la ATA en la transacción respaldan el estado inicial.
 
 [Ver creación del token en Explorer](https://explorer.solana.com/tx/32PVrAF3sqbZd8dBeYozAPjFshYsnWAHmptZjpA1Q4nLddMVmQLBSNBjwr86TCK3qznp6vrNmYBi2jE4EBwvqEMa?cluster=devnet)
 
@@ -37,7 +49,23 @@ Captura original del usuario, anterior a la venta. Corresponde a la wallet del n
 
 [Ver venta y cashback en Explorer](https://explorer.solana.com/tx/31uBaqnkm59vXVweXpsvPv5b15ojAsRyjWZ1cTKsNR6Mbih3RSMPJpaYi5RoEpSQEVpfHy52B4RUoKjavAMaNi4?cluster=devnet)
 
-El usuario aportó en la conversación la confirmación de la app y Phantom mostrando **2,25 EMI**. Los archivos originales de esas dos capturas aún deben incorporarse a esta carpeta; los resultados aquí documentados están respaldados por el RPC y la transacción enlazada.
+### Venta y recompensa confirmadas en la app
+
+![Venta CBK45 de 45 unidades para el cliente 1 confirmada con 2,25 tokens de cashback enviados](./capturas/04-venta-confirmada.png)
+
+El formulario conserva cliente **1**, SKU **CBK45**, importe **45** y la wallet beneficiaria. El mensaje indica **«Operación confirmada. Cashback enviado: 2.25 tokens»**. El enlace de Explorer anterior permite verificar el resultado en la red.
+
+### Recompensa recibida en Phantom
+
+![Phantom muestra Cashback Emii con un saldo de 2,25 EMI](./capturas/05-phantom-cashback-recibido.png)
+
+El cliente ve **Cashback Emii: 2,25 EMI**. El mismo saldo está confirmado por el RPC en su ATA; esta captura corresponde a la recepción de la venta, no a una devolución.
+
+### Reserva del negocio después de la venta
+
+![La aplicación muestra la reserva final de 999.997,75 tokens y mantiene el cinco por ciento](./capturas/06-app-reserva-final.png)
+
+La reserva baja a **999.997,75 EMI** y el porcentaje permanece en **5 %**. La diferencia es exactamente la recompensa entregada: **1.000.000 − 2,25 = 999.997,75**.
 
 | Cuenta | Antes de la venta | Después de la venta |
 | --- | ---: | ---: |
@@ -62,11 +90,20 @@ La consulta de saldos antes y después dio **999.997,75 EMI en reserva** y **2,2
 
 La aplicación ahora realiza esta simulación antes de abrir la wallet y traduce el rechazo de cuenta duplicada a un mensaje comprensible. El intento anterior con `CAF01` también correspondía a una venta activa, distinta de `CBK45`.
 
-## 4. Cómo interpretar las capturas anteriores
+## 4. Índice y procedencia de las capturas
 
-La captura inicial de la pantalla Cashback mostraba el mint en el campo «Wallet del cliente». Ese resultado de cero no demuestra el saldo del beneficiario: allí debe introducirse su wallet. La captura de Solflare con «Simulation failed» documenta un intento rechazado, no una venta confirmada. La captura inicial de Phantom es contexto anterior a la recepción, no prueba de devolución.
+Se revisaron individualmente los siete archivos aportados. Las seis capturas distintas se copiaron sin recortes, retoques ni alteraciones; la coincidencia con los originales se comprobó mediante SHA-256.
 
-Las imágenes de la entrega base (renombrar, baja y Playground) permanecen en [PRUEBAS-Y-EVIDENCIAS.md](../../PRUEBAS-Y-EVIDENCIAS.md). La alerta de GitGuardian no es evidencia funcional del taller: el valor reportado era la dirección pública del programa Token-2022.
+| Orden | Original | Archivo publicado | Qué demuestra |
+| --- | --- | --- | --- |
+| 1 | `4.png` | [01-solflare-reserva-inicial.png](./capturas/01-solflare-reserva-inicial.png) | Token visible en la wallet del negocio con 1M EMI. |
+| 2 | `6.png` | [02-app-reserva-inicial.png](./capturas/02-app-reserva-inicial.png) | Reserva inicial en la app y configuración del 5 %. |
+| 3 | `3.png` | [03-phantom-antes.png](./capturas/03-phantom-antes.png) | Vista de la wallet receptora antes de recibir. |
+| 4 | `1.png` | [04-venta-confirmada.png](./capturas/04-venta-confirmada.png) | Venta CBK45 confirmada y cashback enviado. |
+| 5 | `2.png` | [05-phantom-cashback-recibido.png](./capturas/05-phantom-cashback-recibido.png) | Recepción de 2,25 EMI en Phantom. |
+| 6 | `5.png` | [06-app-reserva-final.png](./capturas/06-app-reserva-final.png) | Reserva reducida a 999.997,75 EMI. |
+
+`User attachment.png` tiene el mismo SHA-256 que `2.png`; se publica una sola copia. Las imágenes de la entrega base (renombrar, baja y Playground) permanecen en [PRUEBAS-Y-EVIDENCIAS.md](../../PRUEBAS-Y-EVIDENCIAS.md).
 
 ## 5. Datos públicos y reproducción
 
