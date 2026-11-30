@@ -10,6 +10,7 @@ Negocio de práctica: **Emi Cafe Venezuela 3** · PDA Registro: [`5h98Q8HaL3XDnt
 | Emisión de reconocimiento pendiente (Hito 1) | Confirmada (`4zy9hZNc...`, Asset `7TmxceJ4...`, costo medido: **0.00403984 SOL**). |
 | Venta + Reconocimiento atómico en una sola tx (Hito 3) | Confirmada (`WyuyQdEf...`, SKU `CAF03`, Asset `HVnUtC4h...`, costo total: **0.00507616 SOL**). |
 | Prevención de duplicado / rechazo | Comprobada en simulación de Solflare y capturada en UI al intentar repetir `CAF01`. |
+| Descongelamiento por autoridad (`UpdatePlugin`) | Confirmada (`3uGcRcQe...`, Asset `HVnUtC4h...` pasa de `Congelado` a `Descongelado` con `frozen: false`). |
 | Venta que no alcanza hito / devolución sin re-emisión | Pendiente de ejecutar con la wallet (por ejemplo venta #4 con SKU nuevo para Ana888 o venta #2 para MATIAS). |
 
 ---
@@ -72,7 +73,28 @@ La transacción ejecutó en orden atómico:
 
 ---
 
-## 4. Índice de capturas y reproducción de auditoría
+## 4. Descongelamiento por la autoridad de la colección (`UpdatePlugin`)
+
+![Asset HVnUtC4h... en estado Congelado antes de descongelar](./capturas/07-asset-congelado-antes-descongelar.png)
+
+![Firma de UpdatePlugin en Solflare para descongelar el Asset](./capturas/08-firma-descongelar-solflare.png)
+
+![Asset descongelado confirmado en la interfaz y contador de congelados en cero](./capturas/09-asset-descongelado-confirmado.png)
+
+| Dato | Valor |
+| --- | --- |
+| Asset actualizado | [`HVnUtC4hAq69odQPkh8iVo1jq5teucWqac2Fwn6tVVHD`](https://explorer.solana.com/address/HVnUtC4hAq69odQPkh8iVo1jq5teucWqac2Fwn6tVVHD?cluster=devnet) (`Reconocimiento 3 compras`) |
+| Colección | [`233NBkSYdoVJfWdnhxdC2mcLMaKRXVPSxR4pUfz8eTMy`](https://explorer.solana.com/address/233NBkSYdoVJfWdnhxdC2mcLMaKRXVPSxR4pUfz8eTMy?cluster=devnet) |
+| Instrucción Metaplex Core | `UpdatePlugin` (`PermanentFreezeDelegate.frozen = false`) |
+| Autoridad firmante | `HP6Rvc9a4tt9YQyLAjQBwQTELuKGuYzsa1cHe3GnzPW3` (`UpdateAuthority` de la colección) |
+| Transacción de descongelamiento | [`3uGcRcQeqg6PVEcMGqzDkA87ybirNKhLj2qy4qR5dNUtT3RhEvrxkT2hQkrCBBRr9bNGzGr9SGc8YCJfHijbYiSe`](https://explorer.solana.com/tx/3uGcRcQeqg6PVEcMGqzDkA87ybirNKhLj2qy4qR5dNUtT3RhEvrxkT2hQkrCBBRr9bNGzGr9SGc8YCJfHijbYiSe?cluster=devnet) |
+| Estado / Slot / Cómputo / Costo | `finalized` · `err: null` · slot `527801633` · `12,594 CU` · `0.000025 SOL` (`25,000` lamports de comisión, sin cambio de renta) |
+
+Esta prueba demuestra on-chain el comportamiento real de `PermanentFreezeDelegate` con `authority: UpdateAuthority`: el Asset nace congelado para impedir transferencias del cliente, pero el negocio conserva la facultad de descongelarlo (o volverlo a congelar) desde la pestaña **Reconocimientos**.
+
+---
+
+## 5. Índice de capturas y reproducción de auditoría
 
 | Orden | Archivo | Qué demuestra |
 | --- | --- | --- |
@@ -82,6 +104,9 @@ La transacción ejecutó en orden atómico:
 | 4 | [04-rechazo-duplicado-solflare.jpg](./capturas/04-rechazo-duplicado-solflare.jpg) | Simulación fallida al intentar duplicar venta activa `CAF01`. |
 | 5 | [05-rechazo-duplicado-app.png](./capturas/05-rechazo-duplicado-app.png) | Error capturado en UI sin modificar el registro ni emitir Asset. |
 | 6 | [06-venta-atomica-hito-3-confirmada.jpg](./capturas/06-venta-atomica-hito-3-confirmada.jpg) | Venta `CAF03` + `Reconocimiento 3 compras` emitidos en la misma transacción. |
+| 7 | [07-asset-congelado-antes-descongelar.png](./capturas/07-asset-congelado-antes-descongelar.png) | Estado inicial `Congelado` del Asset #2 en las tarjetas de Emitidos. |
+| 8 | [08-firma-descongelar-solflare.png](./capturas/08-firma-descongelar-solflare.png) | Solicitud de firma en Solflare para `UpdatePlugin` (`0.000025 SOL`). |
+| 9 | [09-asset-descongelado-confirmado.png](./capturas/09-asset-descongelado-confirmado.png) | Asset #2 actualizado a `Descongelado` (`Congelados: 0`) tras confirmar en Devnet. |
 
 Datos RPC completos en [auditoria-devnet.json](./auditoria-devnet.json). Para actualizar la auditoría sin firmar ni enviar transacciones:
 

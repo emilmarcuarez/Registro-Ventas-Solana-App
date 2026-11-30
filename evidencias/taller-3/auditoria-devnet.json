@@ -1,5 +1,5 @@
 {
-  "consultadoEn": "2026-11-30T02:45:40.312Z",
+  "consultadoEn": "2026-11-30T02:51:16.020Z",
   "red": "devnet",
   "rpc": "https://api.devnet.solana.com",
   "colecciones": [
@@ -88,7 +88,7 @@
               "type": "UpdateAuthority"
             },
             "offset": "340",
-            "frozen": true
+            "frozen": false
           }
         }
       ]
@@ -186,6 +186,28 @@
         "Program 11111111111111111111111111111111 success",
         "Program CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d consumed 25520 of 381768 compute units",
         "Program CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d success"
+      ]
+    },
+    "descongelamientoHitoTres": {
+      "signature": "3uGcRcQeqg6PVEcMGqzDkA87ybirNKhLj2qy4qR5dNUtT3RhEvrxkT2hQkrCBBRr9bNGzGr9SGc8YCJfHijbYiSe",
+      "slot": 527801633,
+      "blockTime": 1796006933,
+      "err": null,
+      "feeLamports": 25000,
+      "computeUnitsConsumed": 12594,
+      "payerLamportsDelta": 25000,
+      "payerSolDelta": 0.000025,
+      "logMessages": [
+        "Program CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d invoke [1]",
+        "Program log: Instruction: UpdatePlugin",
+        "Program log: programs/mpl-core/src/plugins/lifecycle.rs:348:Base:Approved",
+        "Program log: programs/mpl-core/src/plugins/lifecycle.rs:741:Approve",
+        "Program CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d consumed 12294 of 200000 compute units",
+        "Program CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d success",
+        "Program ComputeBudget111111111111111111111111111111 invoke [1]",
+        "Program ComputeBudget111111111111111111111111111111 success",
+        "Program ComputeBudget111111111111111111111111111111 invoke [1]",
+        "Program ComputeBudget111111111111111111111111111111 success"
       ]
     }
   }

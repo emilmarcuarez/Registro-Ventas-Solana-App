@@ -21,6 +21,8 @@ const TX_COLECCION_DOS =
   '321opwVXH8ctMib8iQ4uhHGVjDFnUSjDgE4AguffTYehi7PN7mK5dcyFwAvJHuAoovQkSBQyCwYdYGpPUwsAcizL';
 const TX_VENTA_ATOMICA_HITO_TRES =
   'WyuyQdEfFxd1tRaHtQx7Psa9MBawohSMzDZwNpUJc4NSTusFfdEGpucmEerUBfAsYR2adJRkEPoqudUfBNjZRsP';
+const TX_DESCONGELAR_HITO_TRES =
+  '3uGcRcQeqg6PVEcMGqzDkA87ybirNKhLj2qy4qR5dNUtT3RhEvrxkT2hQkrCBBRr9bNGzGr9SGc8YCJfHijbYiSe';
 
 async function rpcCall(method, params) {
   const response = await fetch(DEVNET_RPC, {
@@ -99,6 +101,10 @@ async function main() {
     TX_VENTA_ATOMICA_HITO_TRES,
     { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 },
   ]);
+  const txDescongelar = await rpcCall('getTransaction', [
+    TX_DESCONGELAR_HITO_TRES,
+    { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 },
+  ]);
 
   const report = {
     consultadoEn: new Date().toISOString(),
@@ -110,6 +116,7 @@ async function main() {
       emisionPendienteHitoUno: resumirTransaccion(TX_EMISION_PENDIENTE, txEmision),
       creacionColeccionSegundaPrueba: resumirTransaccion(TX_COLECCION_DOS, txColeccionDos),
       ventaAtomicaHitoTres: resumirTransaccion(TX_VENTA_ATOMICA_HITO_TRES, txVentaAtomica),
+      descongelamientoHitoTres: resumirTransaccion(TX_DESCONGELAR_HITO_TRES, txDescongelar),
     },
   };
 

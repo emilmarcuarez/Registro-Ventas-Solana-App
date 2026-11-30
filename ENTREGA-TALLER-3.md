@@ -12,8 +12,9 @@ La integración de Metaplex Core con el Registro de Ventas está implementada en
 2. Emisión independiente de un reconocimiento pendiente (Hito 1, Asset `7TmxceJ4...`) con medición de costo de **`0.00403984 SOL`**.
 3. Emisión **atómica en una sola transacción** de venta + reconocimiento (`CAF03` → Hito 3, Asset `HVnUtC4h...`, tx `WyuyQdEf...`).
 4. Rechazo controlado al intentar repetir un SKU activo (`CAF01`), documentado en capturas y prevenido ahora mediante pre-simulación antes de abrir Solflare.
+5. Descongelamiento on-chain del Asset #2 mediante `UpdatePlugin` (`PermanentFreezeDelegate.frozen = false`, tx `3uGcRcQe...`) firmado por la `UpdateAuthority`.
 
-Pendiente opcional para cerrar al 100 % el recorrido: registrar una venta fuera de hito (p. ej. compra #4 con SKU nuevo) para mostrar en Explorer una transacción sin emisión de Asset, y hacer `git push` de esta rama para que la URL `raw.githubusercontent.com` propia sea pública.
+Pendiente opcional para cerrar al 100 % el recorrido: registrar una venta fuera de hito (p. ej. compra #4 con SKU nuevo) para mostrar en Explorer una transacción sin emisión de Asset.
 
 ## Evidencia verificable en Solana Devnet
 
@@ -30,6 +31,7 @@ Pendiente opcional para cerrar al 100 % el recorrido: registrar una venta fuera 
   - Creación (`CreateCollectionV2`): [`321opwVXH8ctMib8iQ4uhHGVjDFnUSjDgE4AguffTYehi7PN7mK5dcyFwAvJHuAoovQkSBQyCwYdYGpPUwsAcizL`](https://explorer.solana.com/tx/321opwVXH8ctMib8iQ4uhHGVjDFnUSjDgE4AguffTYehi7PN7mK5dcyFwAvJHuAoovQkSBQyCwYdYGpPUwsAcizL?cluster=devnet) (`slot: 527798180`, `5,400 CU`, `0.00151368 SOL`).
   - **Asset #2 (`Reconocimiento 3 compras`, atómico con venta `CAF03`):** [`HVnUtC4hAq69odQPkh8iVo1jq5teucWqac2Fwn6tVVHD`](https://explorer.solana.com/address/HVnUtC4hAq69odQPkh8iVo1jq5teucWqac2Fwn6tVVHD?cluster=devnet)
     - Transacción atómica (`RegistrarVenta` + `CreateV2`): [`WyuyQdEfFxd1tRaHtQx7Psa9MBawohSMzDZwNpUJc4NSTusFfdEGpucmEerUBfAsYR2adJRkEPoqudUfBNjZRsP`](https://explorer.solana.com/tx/WyuyQdEfFxd1tRaHtQx7Psa9MBawohSMzDZwNpUJc4NSTusFfdEGpucmEerUBfAsYR2adJRkEPoqudUfBNjZRsP?cluster=devnet) (`slot: 527800149`, `43,752 CU`, `0.00507616 SOL`).
+    - Descongelamiento (`UpdatePlugin`, `frozen: false`): [`3uGcRcQeqg6PVEcMGqzDkA87ybirNKhLj2qy4qR5dNUtT3RhEvrxkT2hQkrCBBRr9bNGzGr9SGc8YCJfHijbYiSe`](https://explorer.solana.com/tx/3uGcRcQeqg6PVEcMGqzDkA87ybirNKhLj2qy4qR5dNUtT3RhEvrxkT2hQkrCBBRr9bNGzGr9SGc8YCJfHijbYiSe?cluster=devnet) (`slot: 527801633`, `12,594 CU`, `0.000025 SOL`).
 
 Snapshot completo en [evidencias/taller-3/auditoria-devnet.json](./evidencias/taller-3/auditoria-devnet.json), regenerable sin firmar ni enviar transacciones con:
 
