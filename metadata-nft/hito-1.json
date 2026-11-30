@@ -1,0 +1,22 @@
+{
+  "name": "Reconocimiento 1 compra · Emi Cafe Venezuela 3",
+  "symbol": "EMICERT1",
+  "description": "Certificado inicial de Metaplex Core otorgado al completar 1 compra activa en Emi Cafe Venezuela 3 (Solana Devnet).",
+  "image": "https://raw.githubusercontent.com/emilmarcuarez/Registro-Ventas-Solana-App/taller-3-reconocimientos/metadata-nft/insignia-cafe.png",
+  "external_url": "https://github.com/emilmarcuarez/Registro-Ventas-Solana-App/tree/taller-3-reconocimientos",
+  "attributes": [
+    { "trait_type": "Hito", "value": "1 compra" },
+    { "trait_type": "Nivel", "value": "Bienvenida" },
+    { "trait_type": "Estandar", "value": "Metaplex Core" },
+    { "trait_type": "Red", "value": "Solana Devnet" }
+  ],
+  "properties": {
+    "category": "image",
+    "files": [
+      {
+        "uri": "https://raw.githubusercontent.com/emilmarcuarez/Registro-Ventas-Solana-App/taller-3-reconocimientos/metadata-nft/insignia-cafe.png",
+        "type": "image/png"
+      }
+    ]
+  }
+}

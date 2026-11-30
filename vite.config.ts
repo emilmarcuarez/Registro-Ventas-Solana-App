@@ -14,4 +14,13 @@ export default defineConfig({
   importas algo del cliente generado.
   */
   define: { "process.env": "{}" },
+
+  optimizeDeps: {
+    include: [
+      "@metaplex-foundation/mpl-core",
+      "@metaplex-foundation/umi",
+      "@metaplex-foundation/umi-bundle-defaults",
+      "@metaplex-foundation/umi-web3js-adapters",
+    ],
+  },
 });

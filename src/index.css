@@ -109,6 +109,23 @@ td small { font-size: 8px; color: var(--muted); white-space: nowrap; }
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .two-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
 .operations-panel .notice { margin-bottom: 0; }
+.inline-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
+.inline-actions .button.primary { width: auto; flex: 1; margin-top: 0; }
+.metadata-preview { display: flex; align-items: center; gap: 14px; margin-top: 18px; padding: 14px; border: 1px solid var(--border); border-radius: 8px; background: #faf8f6; }
+.metadata-preview img { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; flex-shrink: 0; border: 1px solid var(--border); }
+.metadata-preview strong { display: block; font-size: 13px; margin-bottom: 4px; }
+.metadata-preview .help { margin: 0; }
+.certificate-stats { display: flex; flex-wrap: wrap; gap: 22px; padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid #f0edf0; }
+.certificate-stats strong { display: block; font-size: 15px; }
+.certificate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+.certificate-card { border: 1px solid var(--border); border-radius: 8px; padding: 16px; background: #fcfbfa; display: flex; flex-direction: column; gap: 12px; }
+.certificate-card header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.certificate-card header strong { display: block; font-size: 13px; margin-bottom: 4px; }
+.certificate-meta { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--muted); }
+.certificate-meta code { font-size: 10px; }
+.status-pill { font-size: 10px; font-weight: 600; padding: 4px 8px; border-radius: 20px; white-space: nowrap; }
+.status-pill.frozen { background: #f7eef4; color: #79506b; border: 1px solid #eedfe8; }
+.status-pill.thawed { background: #ebf5ef; color: #376e51; border: 1px solid #d6e9dd; }
 .app-footer { display: flex; justify-content: space-between; align-items: start; gap: 20px; color: #a096a4; font-size: 9px; padding: 30px 0 5px; }
 .app-footer details { text-align: right; max-width: 350px; }
 .app-footer code { font-size: 9px; margin-top: 9px; }

@@ -1,0 +1,22 @@
+{
+  "name": "Reconocimiento Emi Cafe Venezuela 3",
+  "symbol": "EMICERT",
+  "description": "Insignia digital de Metaplex Core emitida por el Registro de Ventas de Emi Cafe Venezuela 3 en Solana Devnet al alcanzar hitos de compras activas.",
+  "image": "https://raw.githubusercontent.com/emilmarcuarez/Registro-Ventas-Solana-App/taller-3-reconocimientos/metadata-nft/insignia-cafe.png",
+  "external_url": "https://github.com/emilmarcuarez/Registro-Ventas-Solana-App/tree/taller-3-reconocimientos",
+  "attributes": [
+    { "trait_type": "Programa", "value": "Registro de Ventas PDA" },
+    { "trait_type": "Estandar", "value": "Metaplex Core" },
+    { "trait_type": "Red", "value": "Solana Devnet" },
+    { "trait_type": "Negocio", "value": "Emi Cafe Venezuela 3" }
+  ],
+  "properties": {
+    "category": "image",
+    "files": [
+      {
+        "uri": "https://raw.githubusercontent.com/emilmarcuarez/Registro-Ventas-Solana-App/taller-3-reconocimientos/metadata-nft/insignia-cafe.png",
+        "type": "image/png"
+      }
+    ]
+  }
+}

@@ -2,6 +2,20 @@
 
 ![Registro de Ventas · App — Solana, TypeScript y React](./images/banner-app.png)
 
+## Taller 3 · Reconocimientos NFT con Metaplex Core (`taller-3-reconocimientos`)
+
+- **Documentación y evidencias de entrega:** [ENTREGA-TALLER-3.md](./ENTREGA-TALLER-3.md), [evidencias/taller-3/README.md](./evidencias/taller-3/README.md) y [evidencias/taller-3/auditoria-devnet.json](./evidencias/taller-3/auditoria-devnet.json).
+- **Regla de hitos:** emisión automática (en la misma transacción de la venta) o manual desde **Pendientes** al alcanzar **1, 3 y 5 compras activas** (`HITOS = [1, 3, 5]` en `src/solana/certificados.ts`), sin duplicar `(registro, cliente, hito)` en la colección.
+- **Metadata propia del proyecto:** [metadata-nft/metadata.json](./metadata-nft/metadata.json) e insignia [metadata-nft/insignia-cafe.png](./metadata-nft/insignia-cafe.png), con variantes por hito (`hito-1.json`, `hito-3.json`, `hito-5.json`).
+- **Colecciones y Assets en Devnet:** Colección #1 [`5vbWxkmQaMBQvgaY2i9pALEnEADzLFLzwtSX9N19QBcA`](https://explorer.solana.com/address/5vbWxkmQaMBQvgaY2i9pALEnEADzLFLzwtSX9N19QBcA?cluster=devnet) (Asset #1 [`7TmxceJ4YFhL3i1Ja3vsN8VRaJdpRogVDGwAL2BFBzVw`](https://explorer.solana.com/address/7TmxceJ4YFhL3i1Ja3vsN8VRaJdpRogVDGwAL2BFBzVw?cluster=devnet)) · Colección #2 [`233NBkSYdoVJfWdnhxdC2mcLMaKRXVPSxR4pUfz8eTMy`](https://explorer.solana.com/address/233NBkSYdoVJfWdnhxdC2mcLMaKRXVPSxR4pUfz8eTMy?cluster=devnet) (Asset #2 atómico [`HVnUtC4hAq69odQPkh8iVo1jq5teucWqac2Fwn6tVVHD`](https://explorer.solana.com/address/HVnUtC4hAq69odQPkh8iVo1jq5teucWqac2Fwn6tVVHD?cluster=devnet)).
+- **Ejecución y verificación:**
+
+```bash
+npm ci
+npm run verificar
+npm run dev
+```
+
 ## Entrega Final — Solana Engineering Track: Advanced
 
 - **Ruta elegida:** Proyecto guiado con mejora funcional (basado en `WayLearnLatam/Registro-Ventas-Solana-App` y `WayLearnLatam/Registro-Ventas-Solana-PDA`).
